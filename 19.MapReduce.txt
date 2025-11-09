@@ -1,0 +1,73 @@
+db.Employee.drop();
+db.Customer.insertMany([
+  { name: "Bob",      email: "bob@example.com",      profession: "Business",   gender: "Male",   bill: 6000 },
+  { name: "Alice",    email: "alice@example.com",    profession: "Teacher",    gender: "Female", bill: 3000 },
+  { name: "Brian",    email: "brian@example.com",    profession: "Business",   gender: "Male",   bill: 8000 },
+  { name: "Clara",    email: "clara@example.com",    profession: "Doctor",     gender: "Female", bill: 4500 },
+  { name: "David",    email: "david@example.com",    profession: "Engineer",   gender: "Male",   bill: 7000 },
+  { name: "Bella",    email: "bella@example.com",    profession: "Business",   gender: "Female", bill: 5500 },
+  { name: "Eve",      email: "eve@example.com",      profession: "Teacher",    gender: "Female", bill: 4000 },
+  { name: "Frank",    email: "frank@example.com",    profession: "Engineer",   gender: "Male",   bill: 6500 }
+]);
+
+--MapReduce: Count of Male and Female customers
+var mapGender = function() {
+    emit(this.gender, 1); // key = gender, value = 1
+};
+
+var reduceGender = function(key, values) {
+    return Array.sum(values); // sum up the counts
+};
+
+db.Customer.mapReduce(
+    mapGender,
+    reduceGender,
+    { out: "genderCount" }
+);
+
+// View result
+db.genderCount.find();
+
+--MapReduce: Count of each profession
+var mapProfession = function() {
+    emit(this.profession, 1);
+};
+
+var reduceProfession = function(key, values) {
+    return Array.sum(values);
+};
+
+db.Customer.mapReduce(
+    mapProfession,
+    reduceProfession,
+    { out: "professionCount" }
+);
+
+// View result
+db.professionCount.find();
+
+--Display customers with bill > 5000
+db.Customer.find({ bill: { $gt: 5000 } });
+
+--Update bill amount of a customer
+// Example: Increase Alice's bill by 2000
+db.Customer.updateOne(
+    { name: "Alice" },
+    { $set: { bill: 5000 } }
+);
+
+--Display customers with name starting with 'B'
+db.Customer.find({ name: /^B/ });
+
+--Display customers with profession = "Business"
+db.Customer.find({ profession: "Business" });
+
+--Display all customers in descending order of bill amount
+db.Customer.find().sort({ bill: -1 });
+
+--Create an index on name and use explain()
+// Create index
+db.Customer.createIndex({ name: 1 });
+
+// Use explain to see index usage
+db.Customer.find({ name: "Bob" }).explain("executionStats");

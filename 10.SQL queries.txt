@@ -1,0 +1,70 @@
+CREATE TABLE customers (
+  cno NUMBER PRIMARY KEY,
+  cname VARCHAR(15),
+  ccity VARCHAR(15),
+  cmobile VARCHAR(10)
+);
+
+CREATE TABLE items (
+  ino NUMBER PRIMARY KEY,
+  iname VARCHAR(15),
+  itype VARCHAR(10),
+  iprice NUMBER,
+  icount NUMBER
+);
+
+CREATE TABLE purchase (
+  pno NUMBER PRIMARY KEY,
+  pdate DATE,
+  pquantity NUMBER,
+  cno NUMBER REFERENCES customers(cno),
+  ino NUMBER REFERENCES items(ino)
+);
+
+INSERT INTO customers VALUES
+(1, 'Gopal', 'Pune', '9999988888'),
+(2, 'Maya', 'Mumbai', '8888877777'),
+(3, 'Ravi', 'Delhi', '7777766666'),
+(4, 'Meera', 'Pune', '6666655555');
+
+INSERT INTO items VALUES
+(1, 'Pen', 'Stationary', 500, 50),
+(2, 'Book', 'Stationary', 900, 40),
+(3, 'Bag', 'Accessory', 1200, 30),
+(4, 'Scale', 'Stationary', 450, 20),
+(5, 'Bottle', 'Utility', 800, 25);
+
+INSERT INTO purchase VALUES
+(1, TO_DATE('2024-06-10', 'YYYY-MM-DD'), 2, 1, 1),
+(2, TO_DATE('2024-06-12', 'YYYY-MM-DD'), 1, 2, 2),
+(3, TO_DATE('2024-06-14', 'YYYY-MM-DD'), 3, 3, 3),
+(4, TO_DATE('2024-06-16', 'YYYY-MM-DD'), 2, 4, 4),
+(5, TO_DATE('2024-06-18', 'YYYY-MM-DD'), 4, 1, 2);
+
+--5.Count the number of customers in every city
+SELECT ccity, COUNT(*) AS total_customers
+FROM customers
+GROUP BY ccity;
+
+--6.Display all purchased quantity of Customer Maya
+SELECT pquantity
+FROM purchase
+WHERE cno = (
+  SELECT cno 
+  FROM customers 
+  WHERE cname = 'Maya'
+);
+
+--7.Display list of customers whose name ends with 'a'
+SELECT cname
+FROM customers
+WHERE cname LIKE '%a';
+
+--8.Create view which shows Iname, Price and Count of all stationary items in descending order of price
+CREATE VIEW stationary_view AS
+SELECT iname, iprice, icount
+FROM items
+WHERE itype = 'Stationary'
+ORDER BY iprice DESC;
+
+SELECT * FROM stationary_view;

@@ -1,0 +1,72 @@
+CREATE TABLE Borrower (
+    Roll_no      NUMBER,
+    Name         VARCHAR(10),
+    DateofIssue  DATE,
+    NameofBook   VARCHAR(10),
+    Status       VARCHAR(10)
+);
+
+CREATE TABLE Fine (
+    Roll_no   NUMBER,
+    fine_date DATE,
+    Amt       NUMBER(10,2)
+);
+
+INSERT INTO Borrower VALUES (1, 'Rohan',   TO_DATE('05-OCT-2025', 'DD-MON-YYYY'), 'DBMS', 'Issued');
+INSERT INTO Borrower VALUES (2, 'Sneha',   TO_DATE('22-SEP-2025', 'DD-MON-YYYY'), 'OS',   'Issued');
+INSERT INTO Borrower VALUES (3, 'Karan',   TO_DATE('18-OCT-2025', 'DD-MON-YYYY'), 'CN',   'Issued');
+INSERT INTO Borrower VALUES (4, 'Meera',   TO_DATE('30-SEP-2025', 'DD-MON-YYYY'), 'AI',   'Issued');
+INSERT INTO Borrower VALUES (5, 'Dev',     TO_DATE('02-NOV-2025', 'DD-MON-YYYY'), 'ML',   'Issued');
+
+--procedure creation
+CREATE OR REPLACE PROCEDURE calculate_all_fines
+IS
+    v_days  NUMBER;
+    v_fine  NUMBER;
+BEGIN
+    FOR rec IN (
+        SELECT Roll_no, DateofIssue, NameofBook
+        FROM Borrower
+        WHERE Status = 'Issued'
+    )
+    LOOP
+        -- Calculate days since book issue
+        v_days := TRUNC(SYSDATE - rec.DateofIssue);
+        v_fine := 0;
+
+        -- Fine calculation logic
+        IF v_days > 30 THEN
+            v_fine := (30 - 15) * 5 + (v_days - 30) * 50;  -- Rs 5/day for 15–30, Rs 50/day after 30
+        ELSIF v_days > 15 THEN
+            v_fine := (v_days - 15) * 5;                   -- Rs 5/day for 15–30 days
+        ELSE
+            v_fine := 0;
+        END IF;
+
+        -- Insert fine details only if fine > 0
+        IF v_fine > 0 THEN
+            INSERT INTO Fine (Roll_no, fine_date, Amt)
+            VALUES (rec.Roll_no, SYSDATE, v_fine);
+        END IF;
+
+        -- Update status to Returned
+        UPDATE Borrower
+        SET Status = 'Returned'
+        WHERE Roll_no = rec.Roll_no
+          AND NameofBook = rec.NameofBook;
+    END LOOP;
+
+    COMMIT;
+END;
+/
+
+--execute the procedure
+SET SERVEROUTPUT ON;
+BEGIN
+    calculate_all_fines;
+END;
+/
+
+--display
+select * from fine;
+select * from BORROWER;

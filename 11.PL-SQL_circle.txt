@@ -1,0 +1,22 @@
+create table Circle_area(
+    area number(6,2),
+    radius number(4,2)
+);
+
+DECLARE
+    pi CONSTANT NUMBER := 3.14;
+    v_radius NUMBER;
+    v_area NUMBER;
+BEGIN
+    FOR v_radius IN 5..9 LOOP
+        v_area := pi * POWER(v_radius, 2);
+        INSERT INTO Circle_area (radius, area)
+        VALUES (v_radius, v_area);
+    END LOOP;
+
+    COMMIT;
+    DBMS_OUTPUT.PUT_LINE('Area calculations and insertions complete');
+END;
+/
+
+select * from Circle_area;

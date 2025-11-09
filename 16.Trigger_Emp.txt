@@ -1,0 +1,81 @@
+CREATE TABLE Staff (
+    Emp_no     NUMBER PRIMARY KEY,
+    Emp_name   VARCHAR(10),
+    Emp_salary NUMBER
+);
+
+CREATE TABLE Tracking (
+    Emp_no     NUMBER,
+    Emp_salary NUMBER
+);
+
+CREATE OR REPLACE TRIGGER trg_salary_check
+AFTER INSERT OR UPDATE
+ON Staff
+FOR EACH ROW
+BEGIN
+    -- Trigger for INSERT
+    IF INSERTING THEN
+        IF :NEW.Emp_salary < 50000 THEN
+            INSERT INTO Tracking (Emp_no, Emp_salary)
+            VALUES (:NEW.Emp_no, :NEW.Emp_salary);
+
+            DBMS_OUTPUT.PUT_LINE('Trigger fired: Salary below 50000 on INSERT');
+        END IF;
+    END IF;
+
+    -- Trigger for UPDATE
+    IF UPDATING THEN
+        IF :NEW.Emp_salary < 50000 THEN
+            INSERT INTO Tracking (Emp_no, Emp_salary)
+            VALUES (:NEW.Emp_no, :NEW.Emp_salary);
+
+            DBMS_OUTPUT.PUT_LINE('Trigger fired: Salary below 50000 on UPDATE');
+        END IF;
+    END IF;
+END;
+/
+
+SET SERVEROUTPUT ON;
+
+-- Insert records
+INSERT INTO Staff VALUES (1, 'Riya', 42000);
+INSERT INTO Staff VALUES (2, 'Amit', 53000);
+INSERT INTO Staff VALUES (3, 'Neha', 48000);
+
+-- Update to test trigger
+UPDATE Staff SET Emp_salary = 47000 WHERE Emp_no = 2;
+
+**Using Emp as table name :
+CREATE OR REPLACE TRIGGER trg_check_salary
+AFTER INSERT OR UPDATE OR DELETE
+ON Emp
+FOR EACH ROW
+BEGIN
+    -- Case 1: After INSERT
+    IF INSERTING THEN
+        IF :NEW.Emp_salary < 50000 THEN
+            INSERT INTO Tracking (Emp_no, Emp_salary)
+            VALUES (:NEW.Emp_no, :NEW.Emp_salary);
+
+            DBMS_OUTPUT.PUT_LINE('Trigger fired: Salary below 50000 on INSERT');
+        END IF;
+    END IF;
+
+    -- Case 2: After UPDATE
+    IF UPDATING THEN
+        IF :NEW.Emp_salary < 50000 THEN
+            INSERT INTO Tracking (Emp_no, Emp_salary)
+            VALUES (:NEW.Emp_no, :NEW.Emp_salary);
+
+            DBMS_OUTPUT.PUT_LINE('Trigger fired: Salary below 50000 on UPDATE');
+        END IF;
+    END IF;
+
+    -- Case 3: After DELETE (optional tracking)
+    IF DELETING THEN
+        DBMS_OUTPUT.PUT_LINE('Employee deleted: ' || :OLD.Emp_no);
+    END IF;
+END;
+/
+

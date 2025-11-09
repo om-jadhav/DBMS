@@ -1,0 +1,54 @@
+CREATE TABLE STUDENT (
+    ROLL NUMBER PRIMARY KEY,
+    NAME VARCHAR(10),
+    ATTENDANCE NUMBER,
+    STATUS VARCHAR2(15)
+);
+
+INSERT INTO STUDENT VALUES (1, 'Rohan', 85, NULL);
+INSERT INTO STUDENT VALUES (2, 'Sneha', 70, NULL);
+INSERT INTO STUDENT VALUES (3, 'Karan', 92, NULL);
+INSERT INTO STUDENT VALUES (4, 'Meera', 60, NULL);
+INSERT INTO STUDENT VALUES (5, 'Aditi', 78, NULL);
+INSERT INTO STUDENT VALUES (6, 'Nikhil', 40, NULL);
+INSERT INTO STUDENT VALUES (7, 'Tina', 88, NULL);
+
+--procedure
+
+CREATE OR REPLACE PROCEDURE Check_Term_Status(p_roll IN NUMBER) IS
+    v_attendance Student.Attendance%TYPE;
+BEGIN
+    -- Fetch attendance of given roll number
+    SELECT Attendance INTO v_attendance
+    FROM Student
+    WHERE Roll = p_roll;
+
+    -- Check attendance condition
+    IF v_attendance < 75 THEN
+        DBMS_OUTPUT.PUT_LINE('Term not granted');
+        UPDATE Student
+        SET Status = 'Detained'
+        WHERE Roll = p_roll;
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Term granted');
+        UPDATE Student
+        SET Status = 'Not Detained'
+        WHERE Roll = p_roll;
+    END IF;
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('No student found with Roll No: ' || p_roll);
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Some unexpected error occurred: ' || SQLERRM);
+END;
+/
+
+--output
+SET SERVEROUTPUT ON;
+BEGIN
+    Check_Term_Status(3);
+END;
+/
+
+SELECT * FROM student;

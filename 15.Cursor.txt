@@ -1,0 +1,47 @@
+Create table O_RollCall(
+    ID number,
+    Name varchar(10)
+);
+
+Create table N_RollCall(
+    ID number,
+    Name varchar(10)
+);
+
+insert into N_ROLLCALL values(1,'Amit');
+insert into N_ROLLCALL values(2,'sumit');
+insert into O_ROLLCALL values(1,'Amit');
+
+DECLARE
+    CURSOR c_new IS
+        SELECT ID, Name 
+        FROM N_ROLLCALL;
+
+    v_ID    N_ROLLCALL.ID%TYPE;
+    v_Name  N_ROLLCALL.Name%TYPE;
+    v_Count NUMBER;
+BEGIN
+    OPEN c_new;
+
+    LOOP
+        FETCH c_new INTO v_ID, v_Name;
+        EXIT WHEN c_new%NOTFOUND;
+
+        SELECT COUNT(*)
+        INTO v_Count
+        FROM O_ROLLCALL
+        WHERE ID = v_ID;
+
+        IF v_Count = 0 THEN
+            INSERT INTO O_ROLLCALL (ID, Name)
+            VALUES (v_ID, v_Name);
+        END IF;
+    END LOOP;
+
+    CLOSE c_new;
+
+    DBMS_OUTPUT.PUT_LINE('Data merge complete!');
+END;
+/
+
+SELECT * FROM N_RollCall;

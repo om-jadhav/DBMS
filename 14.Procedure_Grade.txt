@@ -1,0 +1,47 @@
+CREATE TABLE Stud_Marks (
+    Roll NUMBER PRIMARY KEY,
+    Name VARCHAR(10),
+    Total_marks NUMBER
+);
+
+CREATE TABLE Result (
+    Roll NUMBER,
+    Name VARCHAR(10),
+    Class VARCHAR(20)
+);
+
+INSERT INTO Stud_Marks VALUES (1, 'Rohan', 1200);
+INSERT INTO Stud_Marks VALUES (2, 'Sneha', 950);
+INSERT INTO Stud_Marks VALUES (3, 'Karan', 870);
+INSERT INTO Stud_Marks VALUES (4, 'Meera', 800);
+INSERT INTO Stud_Marks VALUES (5, 'Dev', 1400);
+
+--procedure
+CREATE OR REPLACE PROCEDURE Proc_Grade IS
+    v_class VARCHAR2(25);
+BEGIN
+    FOR rec IN (SELECT * FROM Stud_Marks) LOOP
+        IF rec.Total_marks BETWEEN 990 AND 1500 THEN
+            v_class := 'Distinction';
+        ELSIF rec.Total_marks BETWEEN 900 AND 989 THEN
+            v_class := 'First Class';
+        ELSIF rec.Total_marks BETWEEN 825 AND 899 THEN
+            v_class := 'Higher Second Class';
+        ELSE
+            v_class := 'Fail';
+        END IF;
+
+        INSERT INTO Result (Roll, Name, Class)
+        VALUES (rec.Roll, rec.Name, v_class);
+    END LOOP;
+
+    COMMIT;
+    DBMS_OUTPUT.PUT_LINE('Grades inserted into Result table successfully.');
+END;
+/
+
+--output
+SET SERVEROUTPUT ON;
+EXEC Proc_Grade;
+
+SELECT * FROM Result;

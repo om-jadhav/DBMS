@@ -1,0 +1,65 @@
+db.Student.drop();
+
+db.Student.insertMany([
+  { RollNo: "TE101", name: "Alice",  class: "TE Comp A", marks: 85, sports: ["football","basketball"] },
+  { RollNo: "TE102", name: "Bob",    class: "TE Comp A", marks: 72, sports: ["cricket"] },
+  { RollNo: "TE103", name: "Charlie",class: "TE Comp A", marks: 35, sports: ["football"] },
+  { RollNo: "TE104", name: "David",  class: "TE Comp B", marks: 90, sports: ["basketball"] },
+  { RollNo: "TE105", name: "Eve",    class: "TE Comp B", marks: 65, sports: ["football","cricket"] },
+  { RollNo: "TE106", name: "Frank",  class: "TE Comp B", marks: 40, sports: ["football"] },
+  { RollNo: "TE107", name: "Grace",  class: "TE Comp A", marks: 95, sports: ["basketball"] },
+  { RollNo: "TE108", name: "Hannah", class: "TE Comp A", marks: 88, sports: ["football"] },
+  { RollNo: "TE109", name: "Ivan",   class: "TE Comp B", marks: 55, sports: ["cricket"] },
+  { RollNo: "TE110", name: "Jack",   class: "TE Comp B", marks: 30, sports: ["football"] }
+]);
+
+1.Display the first 5 toppers of TE
+db.Student.aggregate([
+  { $match: { class: /^TE/ } },  // Filter TE students
+  { $sort: { marks: -1 } },      // Sort by marks descending
+  { $limit: 5 }                  // Take top 5
+]);
+
+2.Display marks of topper of each division
+db.Student.aggregate([
+  { $sort: { class: 1, marks: -1 } },  // Sort by class and marks descending
+  { $group: { 
+      _id: "$class",
+      topper: { $first: "$name" },
+      marks: { $first: "$marks" }
+  }}
+]);
+
+
+3.Display the average marks of each division
+db.Student.aggregate([
+  { $group: { 
+      _id: "$class",
+      avgMarks: { $avg: "$marks" }
+  }}
+]);
+
+4.Display the rollcall of TE Comp A
+db.Student.aggregate([
+  { $match: { class: "TE Comp A" } },
+  { $project: { RollNo: 1, name: 1, _id: 0 } }
+]);
+
+5.Display list of fail students from TE Comp A
+db.Student.aggregate([
+  { $match: { class: "TE Comp A", marks: { $lt: 40 } } },
+  { $project: { RollNo: 1, name: 1, marks: 1, _id: 0 } }
+]);
+
+6.Display Name, Class and Marks of all students
+db.Student.aggregate([
+  { $project: { name: 1, class: 1, marks: 1, _id: 0 } }
+]);
+
+7.Display list of students who play football
+db.Student.aggregate([
+  { $match: { sports: "football" } },  // sports array contains "football"
+  { $project: { name: 1, class: 1, sports: 1, _id: 0 } }
+]);
+
+

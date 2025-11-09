@@ -1,0 +1,42 @@
+CREATE TABLE CUSTOMER (
+    ID      NUMBER PRIMARY KEY,
+    Name    VARCHAR(10),
+    Age     NUMBER,
+    Address VARCHAR(15),
+    Salary  NUMBER(10,2)
+);
+
+CREATE OR REPLACE TRIGGER trg_customer_salary
+AFTER INSERT OR UPDATE OR DELETE
+ON CUSTOMER
+FOR EACH ROW
+BEGIN
+    -- Case 1: After INSERT
+    IF INSERTING THEN
+        DBMS_OUTPUT.PUT_LINE('INSERT: New Salary = ' || :NEW.Salary);
+    END IF;
+
+    -- Case 2: After UPDATE
+    IF UPDATING THEN
+        DBMS_OUTPUT.PUT_LINE('UPDATE: Old Salary = ' || :OLD.Salary || 
+                             ', New Salary = ' || :NEW.Salary || 
+                             ', Difference = ' || (:NEW.Salary - :OLD.Salary));
+    END IF;
+
+    -- Case 3: After DELETE
+    IF DELETING THEN
+        DBMS_OUTPUT.PUT_LINE('DELETE: Old Salary = ' || :OLD.Salary);
+    END IF;
+END;
+/
+
+SET SERVEROUTPUT ON;
+
+-- Insert a customer
+INSERT INTO CUSTOMER VALUES (1, 'Ravi', 30, 'Mumbai', 60000);
+
+-- Update salary
+UPDATE CUSTOMER SET Salary = 65000 WHERE ID = 1;
+
+-- Delete customer
+DELETE FROM CUSTOMER WHERE ID = 1;

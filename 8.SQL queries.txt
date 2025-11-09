@@ -1,0 +1,49 @@
+CREATE TABLE owners (
+  owner_no NUMBER PRIMARY KEY,
+  owner_name VARCHAR(10),
+  ph_no VARCHAR(10)
+);
+
+CREATE TABLE properties (
+  pno NUMBER PRIMARY KEY,
+  type VARCHAR(5),
+  sq_ft_area NUMBER,
+  rent NUMBER(10),
+  address VARCHAR(15),
+  status VARCHAR(15),
+  owner_no NUMBER REFERENCES owners(owner_no)
+);
+
+-- Insert data into OWNERS
+INSERT INTO owners VALUES (1, 'Gopal', '9876543210');
+INSERT INTO owners VALUES (2, 'Meera', '9876543222');
+INSERT INTO owners VALUES (3, 'Arun',  '9876543333');
+
+-- Insert data into PROPERTIES
+INSERT INTO properties VALUES (1, '1BHK', 500, 10000, 'Kothrud',       'Not Rented', 1);
+INSERT INTO properties VALUES (2, '2BHK', 800, 15000, 'Akurdi',        'Rented',     1);
+INSERT INTO properties VALUES (3, '1BHK', 400,  8000, 'Kothrud',       'Not Rented', 2);
+INSERT INTO properties VALUES (4, '3BHK', 900, 20000, 'Shivaji Nagar', 'Rented',     3);
+INSERT INTO properties VALUES (5, '2BHK', 750, 14000, 'Baner',         'Not Rented', 3);
+
+--5.Create a view which shows OwnerName along with his Pno, type, Address and Rent
+CREATE VIEW owner_property_view AS
+SELECT o.owner_name, p.pno, p.type, p.address, p.rent
+FROM owners o, properties p
+WHERE o.owner_no = p.owner_no;
+--select * from owner_property_view;
+
+--6.Display owners whose name has “ee”
+SELECT owner_name
+FROM owners
+WHERE owner_name LIKE '%ee%';
+
+--7.Display properties with rent between 15000 and 22000
+SELECT pno, type, address, rent, status
+FROM properties
+WHERE rent > 15000 AND rent < 22000;
+--WHERE rent BETWEEN 15000 AND 22000;
+
+--8.Display different property types
+SELECT DISTINCT type
+FROM properties;

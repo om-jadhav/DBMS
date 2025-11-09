@@ -1,0 +1,50 @@
+CREATE TABLE owners (
+  owner_no NUMBER PRIMARY KEY,
+  owner_name VARCHAR(10),
+  ph_no VARCHAR(10)
+);
+
+CREATE TABLE properties (
+  pno NUMBER PRIMARY KEY,
+  type VARCHAR(5),
+  sq_ft_area NUMBER,
+  rent NUMBER(10),
+  address VARCHAR(15),
+  status VARCHAR(15),
+  owner_no NUMBER REFERENCES owners(owner_no)
+);
+
+-- Insert data into OWNERS
+INSERT INTO owners VALUES (1, 'Gopal', '9876543210');
+INSERT INTO owners VALUES (2, 'Meera', '9876543222');
+INSERT INTO owners VALUES (3, 'Arun',  '9876543333');
+
+-- Insert data into PROPERTIES
+INSERT INTO properties VALUES (1, '1BHK', 500, 10000, 'Kothrud',       'Not Rented', 1);
+INSERT INTO properties VALUES (2, '2BHK', 800, 15000, 'Akurdi',        'Rented',     1);
+INSERT INTO properties VALUES (3, '1BHK', 400,  8000, 'Kothrud',       'Not Rented', 2);
+INSERT INTO properties VALUES (4, '3BHK', 900, 20000, 'Shivaji Nagar', 'Rented',     3);
+INSERT INTO properties VALUES (5, '2BHK', 750, 14000, 'Baner',         'Not Rented', 3);
+
+--1.Display all 1 BHK apartments in Kothrud which are not rented
+SELECT *
+FROM properties
+WHERE type = '1BHK' AND address = 'Kothrud' AND status = 'Not Rented';
+
+--2.Display all properties owned by “Gopal”
+SELECT p.*
+FROM properties p
+JOIN owners o ON p.owner_no = o.owner_no
+WHERE o.owner_name = 'Gopal';
+
+--3.Write a query to display the smallest property of each owner
+SELECT o.owner_name, MIN(p.sq_ft_area) AS smallest_property
+FROM properties p , owners o
+WHERE p.owner_no = o.owner_no
+GROUP BY owner_name;
+
+--4.Display all properties in Kothrud in Descending order of rent
+SELECT *
+FROM properties
+WHERE address = 'Kothrud'
+ORDER BY rent DESC;

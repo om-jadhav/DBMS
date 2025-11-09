@@ -1,0 +1,104 @@
+CREATE TABLE Branch (
+    branch_name VARCHAR(15) PRIMARY KEY,
+    branch_city VARCHAR(15) NOT NULL,
+    assets NUMBER
+);
+
+CREATE TABLE Account (
+    acc_no NUMBER PRIMARY KEY,
+    branch_name VARCHAR(15) REFERENCES Branch(branch_name),
+    balance NUMBER
+);
+
+CREATE TABLE Customer (
+    cust_name VARCHAR(10) PRIMARY KEY,
+    cust_street VARCHAR(15),
+    cust_city VARCHAR(10)
+);
+
+CREATE TABLE Depositor (
+    cust_name VARCHAR(10) REFERENCES Customer(cust_name),
+    acc_no NUMBER REFERENCES Account(acc_no),
+    PRIMARY KEY (cust_name, acc_no)
+);
+
+CREATE TABLE Loan (
+    loan_no NUMBER PRIMARY KEY,
+    branch_name VARCHAR(15) REFERENCES Branch(branch_name),
+    amount NUMBER
+);
+
+CREATE TABLE Borrower (
+    cust_name VARCHAR(10) REFERENCES Customer(cust_name),
+    loan_no NUMBER REFERENCES Loan(loan_no),
+    PRIMARY KEY (cust_name, loan_no)
+);
+
+DROP TABLE Borrower;
+DROP TABLE Loan;
+DROP TABLE Depositor;
+DROP TABLE Customer;
+DROP TABLE Account;
+DROP TABLE Branch;
+
+-- Insert branches
+INSERT INTO Branch VALUES ('Akurdi', 'Pune', 500000);
+INSERT INTO Branch VALUES ('Shivaji Nagar', 'Pune', 800000);
+INSERT INTO Branch VALUES ('Kothrud', 'Pune', 600000);
+
+-- Insert accounts
+INSERT INTO Account VALUES (101, 'Akurdi', 15000);
+INSERT INTO Account VALUES (102, 'Akurdi', 22000);
+INSERT INTO Account VALUES (103, 'Shivaji Nagar', 18000);
+INSERT INTO Account VALUES (104, 'Kothrud', 9000);
+
+-- Insert customers
+INSERT INTO Customer VALUES ('Ramesh', 'MG Road', 'Pune');
+INSERT INTO Customer VALUES ('Suresh', 'Main St', 'Pune');
+INSERT INTO Customer VALUES ('Jayesh', 'FC Road', 'Pune');
+INSERT INTO Customer VALUES ('Dinesh', 'Karve Rd', 'Pune');
+
+-- Insert depositors (who has which account)
+INSERT INTO Depositor VALUES ('Ramesh', 101);
+INSERT INTO Depositor VALUES ('Suresh', 102);
+INSERT INTO Depositor VALUES ('Jayesh', 103);
+INSERT INTO Depositor VALUES ('Dinesh', 104);
+
+-- Insert loans
+INSERT INTO Loan VALUES (201, 'Akurdi', 10000);
+INSERT INTO Loan VALUES (202, 'Shivaji Nagar', 25000);
+INSERT INTO Loan VALUES (203, 'Akurdi', 18000);
+INSERT INTO Loan VALUES (204, 'Kothrud', 8000);
+
+-- Insert borrowers (who took which loan)
+INSERT INTO Borrower VALUES ('Ramesh', 201);
+INSERT INTO Borrower VALUES ('Suresh', 202);
+INSERT INTO Borrower VALUES ('Jayesh', 203);
+INSERT INTO Borrower VALUES ('Dinesh', 204);
+
+-- view
+create view loan_view as
+select loan_no, branch_name, amount 
+from loan;
+select * from loan_view;
+
+-- index
+CREATE INDEX idx_branch_name
+ON Account(branch_name);
+
+👉 This helps queries like
+SELECT * FROM Account WHERE branch_name = 'Akurdi';
+run faster.
+
+--sequence
+CREATE SEQUENCE acc_no_seq
+START WITH 105
+INCREMENT BY 1;
+
+👉 Use it while inserting:
+INSERT INTO Account VALUES (acc_no_seq.NEXTVAL, 'Akurdi', 25000);
+
+--synonym
+CREATE SYNONYM l_v
+FOR loan_view;
+SELECT * FROM l_v;
